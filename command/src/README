@@ -1,0 +1,32 @@
+This is autodoc Version 14, the firewall configuration report generator
+originally written by BOLL Enginerring AG.
+
+The first release was written in C++ with the Microsoft MFC around 2001. 
+The kernel was written in C++, while the reports are interpreted 
+by an internal TCL engine (invented in spring of 1988 by John Ousterhout).
+
+The reports written in TCL where done by Sylvia Schlaphof and Rebecca Mrose,
+all employees of BOLL Engineering (boll.ch). At some point point Thomas Boll
+took over and wrote new versions of autdoc over the years. When MFC was not 
+so modern anymore, the code was moved away from MFC and written as pure C++ 
+code. This helped to bring the software not only to windows but also to 
+Apple Mac and Linux. However this version (called LX) did not have any GUI,
+it was just a command line tool, helpful to be integrated into Websites. Just
+before the classical windows version was stopped, Patrik Lustenberger
+wrote a common GUI for autodoc in Electron (https://www.electronjs.org/).
+
+Because of lower demand, the autodoc End-Of-Sale date was announced Sept 2024
+and the End-Of-Support date one year later in 2025. Up to this date, BOLL
+supported customers who had bought autodoc licenses over the years.
+
+Instead of trahsing the software, BOLL has decided to put the sources into
+public domain according to the GNU Plublic License V3. Autodoc Version 14 
+and any upcoming versions will now be freely available to the community.
+
+02-23-2025, Thomas Boll
+
+
+
+-----------------------------------------------------------------------
+
+2026-08-08 tb  14.10.01 buf fix in tcl.cpp
