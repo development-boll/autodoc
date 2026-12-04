@@ -1,0 +1,335 @@
+#
+#  	autodoc: gdidrv.adr
+#
+#	GDI Driver 
+#       implements driver interface for GDI 
+#
+#
+############################################################
+# 
+#  (c)2001-2017 BOLL Engineering AG	
+#
+
+# THE font family
+set fontname "Arial"
+
+# chapter fonts 
+set chfont(0) "70" 
+set chfont(1) "50"
+set chfont(2) "45"
+set chfont(3) "40"
+set chfont(4) "40"
+set chfont(5) "40"
+
+# generic fontsizes ultra small - ultra big	
+set fontsize(usmall) 20
+set fontsize(vsmall) 25
+set fontsize(small)  30
+set fontsize(norm)   35
+set fontsize(big)    40
+set fontsize(vbig)   50
+set fontsize(ubig)   60
+set fontsize(sbig)   70
+
+# package initialization
+
+# add frame for margins (Satzspiegel)
+# first frame for general margins
+# relative to physical frame
+#
+frame clean
+frame add 200 150 -150 -150
+frame push
+
+# set constant font for header/footer processing
+#
+font Arial 40
+font -head Arial 40
+
+# define footers and header, they will be printed 
+# at next page break (page 2). If wanted on this page
+# too, manual call to printheader/footer must be issued
+#
+#printheader
+#printfooter
+
+
+# current fixpos will be used for all header/footer processing
+#
+frame hfrect
+
+# Add another frame to not print into headers/footers
+#
+frame add * +150 * -150
+frame push
+
+# keep current frame as clipping rectangle
+frame clip
+
+# Initializing...
+
+# set some default
+#set FIREBOX FIREBOXIII
+
+
+label 1 "Start of Document" 0 0 0 0
+
+proc vbitmap args {
+	eval bm_bitmap $args
+}
+
+#  standard procedures -----------------------------------
+
+# call this to finish job
+#
+proc finalize {} {
+}
+
+proc newpage {} {
+	frame new
+}
+
+# add space (by pixels).
+#
+# synopsis: addspace <space>
+#
+proc addspace {space} {
+	
+	if {$space > 0} {
+	
+		frame add * * * %+$space
+		frame next
+	}
+}
+
+# add space by ~lines, i.e. fix value
+#
+proc space {{val "1"}} {
+	
+	addspace [expr $val * 30]
+}
+
+
+# write text to output device
+#
+proc text {data {right 0}} {
+
+	# generic lower level print function
+	#
+	if { $right == 1 } {
+		return [rprint "$data"]
+	} else {
+		return [print "$data"]
+	}
+}
+
+proc btext {data {right 0}} {
+	# print in bold
+	#
+	bfont norm
+	if {$right == 1} {
+		rprint "$data"
+	} else {
+		print "$data"
+	}
+	nfont norm
+}
+
+# process as section, i.e. do not insert any
+# page breaks into section but move to next
+# page if needed.
+# (simplified version yet)
+#
+proc section {body} {
+	global chapter
+	
+	# keep state of chapter (common.adr)
+	# for chapter numbering
+	#
+	array set chapter_backup "[array get chapter]"
+	
+	# section tries to keep a region onto
+	# one page. This works only if the
+	# region is not larger than a page
+	# (of course). Other limitations apply
+	# since the code in a section is run
+	# twice through the interpreter, care
+	# must be taken, that the this code is
+	# somewhat re-entrant.
+	# how it works: 
+	# 1. "df_section start" returns the id of
+	# the next dataframe (not yet written).
+	# 2. "df_section end" checks if the start
+	# df is exactly one page behind the current
+	# position. If so "df_section end" removes
+	# all code starting with $SS_START from the
+	# codebase.
+	# 3. the last "uplevel $body" command is 
+	# now "undone". The page counter is moved
+	# one backwards.
+	# 4. Back to the beginning we can insert 
+	# a page break with "frame new".
+	# Now we redo the lost again on the new page!
+
+	set SS_START [df_section start]
+	uplevel $body
+	set SS_END [df_section end $SS_START]
+	# redo lost section
+	if {$SS_END == "1"} {		
+		array set chapter "[array get chapter_backup]"
+		frame new
+		uplevel $body
+	}
+}
+
+# title processing. 
+# synopsis: title <level> <title prefix> <title text> [<bitmap>]
+#
+# 	level: 1-4 	from main to subtitle
+# 	prefix: 	normally a number like 1.1
+#	text:		title's text like "Default Settings"
+#	bitmap:		bitmap to display left from the title
+#
+proc title {level num text {bitmap ""}} {
+	global chfont fontname fontsize
+
+	set ix [expr $level-1]
+	set space [expr 10-($level)]
+		
+
+	font "$fontname" "$chfont($ix)" "bold"
+	label $level "$num $text" -20 -40
+	
+	if { $bitmap != "" } {
+	
+		frame horiz
+		print $num
+		frame replace * -20
+		draw $bitmap size [expr $space * 16] +20 
+		frame replace * +20
+		frame vert
+		print "$text" +20 
+		print "" * +[expr $space * 4]
+
+	} else {
+		if { $num == ""} {
+			print "$text"
+		} else {
+			print "$num $text"
+		}
+	}
+
+	font "$fontname" "$fontsize(norm)"
+
+	# add vertical space
+	addspace [expr $space*6]
+}
+
+# p_title: paragraph title without numbering. 
+# synopsis: p_title <title text>
+#
+#	text:		title's text like "Default Settings"
+#
+proc p_title {text} {
+	bfont big
+	print $text
+	nfont norm
+	print " "
+}
+
+# table2: create a table 
+#
+# missing arguments: 
+# 	heading (th)
+#	row options 
+# 
+proc table {def args} {
+global dumpsteps
+
+	# nunber of columns = number of col descriptions
+	#
+	set numcol [llength $def] 
+
+	# save all column width
+	#
+	for {set i 0} {$i < $numcol} {incr i} {
+		set tw($i) [lindex $def $i]
+	}	
+
+	# frame arrangement from left to right,
+	# save old value in framedir
+	#
+	set framedir [frame horiz]
+	
+	# loop through all rows
+	#
+	foreach rows "$args" {
+	foreach row "$rows" {
+			
+		# create a command line per
+		# row where any col is an argument
+		# to get rid of white space, we need
+		# this split/join operation.
+		#
+		uplevel "table3 [list [array get tw]] [join [split $row]]"					
+	}
+	}
+	frame del		
+	frame $framedir
+	frame next
+}
+
+# draw a bitmap and optionally resize it.
+#
+# synopsis: bitmap <bmp-name> [<width>]
+#
+proc bitmap {bmp {width ""}} {
+
+	if {$width != ""} {
+		draw $bmp size $width
+	} else {
+	    	draw $bmp
+	}
+}
+
+proc write_toc {} {
+	global page chfont fontname printhf
+	
+	# suppress header/footer
+	#
+	set printhf 0
+	newpage
+		
+	# keep starting page
+	set from_page $page
+
+	font "$fontname" "$chfont(0)" "bold"
+	print "Table of Contents"
+	nfont norm
+	
+	frame add * * * %+130
+	frame next 
+		
+	tdef  t2 1700 100
+
+	foreach i [lsort [enumprop autodoc.toc]] {
+	    			
+#			ttrow t2 " " " "
+			if {[getprop autodoc.toc.$i.level] == 1} {
+				ttrow t2 " " " "
+				ttbrow t2 "[getprop autodoc.toc.$i.blanks] [getprop autodoc.toc.$i.chno] [getprop autodoc.toc.$i.title]" [format "%3d" [getprop autodoc.toc.$i.page]] 	
+			} else {
+				ttrow t2 "[getprop autodoc.toc.$i.blanks] [getprop autodoc.toc.$i.chno] [getprop autodoc.toc.$i.title]" [format "%3d" [getprop autodoc.toc.$i.page]] 	
+			}
+			trow  t2 -- 
+
+	}
+	trun t2
+
+	# move pages back to page 1
+	#
+	movepages $from_page $page 1	
+	set printhf 1
+}
+
+##########################################################################################

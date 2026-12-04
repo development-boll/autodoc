@@ -1,0 +1,71 @@
+ 
+#  autoDOC:  pan.adr
+#
+#	Default report for PANOS 8.0 or higher
+# 	
+#
+# #####################################################################
+# 
+#  (c)2017 BOLL Engineering AG
+#  ALL RIGHTS RESERVED	
+#
+# ####################################################################
+
+
+# ####################################################################
+#
+# System Initialization
+
+proc sys_init {} {
+
+	# do some checks on the file...
+	cursor .conf config
+
+	set version [.conf attr version]
+	set urldb   [.conf attr urldb]
+
+	#set options [split [.conf -o value]]
+	#eval set version [lindex [split [lindex $options [lsearch $options version=*]] =] 1]
+
+
+	set ::props(pan.version) 	$version
+	set ::props(pan.urldb) 		$urldb
+	set ::props(pan.build_no)	"0000"
+}
+
+
+# ####################################################################
+#
+# get firmware version of the panos config
+
+sys_init
+set version [.conf attr version]
+set major_version [lindex [split $version .] 0]
+
+# PANOS 8.0.x / 8.1.x
+	if {$major_version == "8"} {
+		run_file panos80.adr
+		return
+	}
+
+# PANOS 9.0
+	if {$major_version == "9"} {
+		run_file panos90.adr
+		return
+	}	
+
+# PANOS 10.0
+	if {$major_version == "10"} {
+		run_file panos100.adr
+		return
+	}
+# PANOS 11.0
+	if {$major_version == "11"} {
+		run_file panos110.adr
+		return
+	}
+run_file panos110.adr
+return
+
+print "This autodoc software version has no support for documenting PANOS version [getprop pan.version]."
+print "Please check for a newer autodoc software version on www.autodoc.com."

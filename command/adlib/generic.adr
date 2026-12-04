@@ -1,0 +1,405 @@
+#
+#  autoDOC:  generic.adr
+#
+#	Generic XML-to-PDF report. Unlike every other report in this
+#	directory, this one is not written against one vendor's config
+#	format — it walks whatever XML tree the -i xml reader produced and
+#	dispatches on tag name, so the same script renders any input that
+#	uses the small vocabulary below. Usage:
+#
+#		autodocCmd -i xml -r generic.adr -f pdf myinput.xml
+#
+#	-r generic.adr can stay the same for every invocation: if the
+#	outermost tag carries a name attribute that names a *different*
+#	script (e.g. <report name="other.adr">...</report>), generic.adr
+#	hands off to that script via run_file instead of rendering the
+#	document itself -- see "Self-dispatch" near the bottom of this
+#	file. Absent, or equal to generic.adr, and it renders as usual.
+#
+#	Supported tags (see the Report Writers Guide for the autodoc
+#	capability each one maps to):
+#
+#		<report [name="script.adr"]>            top-level wrapper (optional)
+#		<p [align="right"]>text</p>             paragraph            -> text
+#		<b [align="right"]>text</b>             bold paragraph       -> btext
+#		<h1>..<h4>text</hN>                     heading, level 1-4   -> chapter (auto-numbered, registers with <toc>)
+#		<head><left/center/right>...</head>     running page header  -> frame setheader
+#		<foot><left/center/right>...</foot>     running page footer  -> frame setfooter
+#		<cover><title/text>...</cover>          cover page           -> coverpage{}
+#		<table><row><cell>...</cell></row></table>  table            -> tdef/trow/ttrow
+#		<image src="name" [width="n"]/>         picture              -> bitmap
+#		<pagebreak/>                             force a page break   -> newpage
+#		<space [n="1"]/>                         vertical space        -> space
+#		<toc/>                                   table of contents    -> write_toc
+#
+#	<head>/<foot>/<cover>/<toc> are directives, not in-place content:
+#	they are found and applied in a pass before/after the main content
+#	renders, so they take effect for the whole document regardless of
+#	where they appear in the input. If more than one <head> (or <foot>)
+#	is present, the last one wins; only the first <cover> is used.
+#	<toc> lists every <h1>-<h4> seen anywhere in the document (that's
+#	how write_toc, already used by every real report, works: chapter{}
+#	registers each heading as it's printed, and write_toc reads that
+#	list back afterwards) — so it collects entries no matter where in
+#	the input the tag itself sits, and always ends up physically placed
+#	right after the cover page.
+#
+#	Any tag not in this list is treated as a transparent wrapper: it is
+#	skipped, but its children are still walked and rendered. One line is
+#	logged (mbox, i.e. stderr) per unknown tag so typos are visible
+#	without stopping the report.
+#
+# #####################################################################
+#
+#  (c) 2026 BOLL Engineering AG
+#  ALL RIGHTS RESERVED
+#
+# #####################################################################
+
+global g_cover_title
+global g_cover_text
+global g_table_seq
+
+set g_cover_title ""
+set g_cover_text ""
+set g_table_seq 0
+
+# ---------------------------------------------------------------------
+# cover{} -- overwrite the driver default, like every real report does.
+# Only does something if a <cover> tag populated g_cover_title/g_cover_text.
+# ---------------------------------------------------------------------
+
+proc coverpage {} {
+	global g_cover_title
+	global g_cover_text
+
+	if {$g_cover_title == "" && $g_cover_text == ""} {
+		return
+	}
+
+	font "Arial" 100 "bold"
+	print "$g_cover_title"
+	font "Arial" 40
+
+	if {$g_cover_text != ""} {
+		space 2
+		print "$g_cover_text"
+	}
+
+	font "Arial" 35
+	frame new
+}
+
+# ---------------------------------------------------------------------
+# The walker. `path` is a TCL list of "#n" ordinal segments from the
+# root (e.g. {} for root itself, {#0 #2} for root's 1st child's 3rd
+# child). A fresh cursor is created from that path on every call, so
+# recursion never has to save/restore a shared cursor's position.
+# ---------------------------------------------------------------------
+
+proc walk_children {path} {
+
+	cursor .w
+	eval .w locate $path
+
+	set names [.w list]
+	set i 0
+
+	foreach tag $names {
+
+		set childpath [concat $path "#$i"]
+		dispatch $tag $childpath
+		incr i
+	}
+}
+
+proc dispatch {tag path} {
+
+	switch -- $tag {
+
+		p         { render_p $path 0 }
+		b         { render_p $path 1 }
+		h1 - h2 - h3 - h4 { render_h $tag $path }
+		head      { }
+		foot      { }
+		cover     { }
+		table     { render_table $path }
+		image     { render_image $path }
+		pagebreak { newpage }
+		space     { render_space $path }
+		report    { walk_children $path }
+		toc       { }
+
+		default {
+			mbox "generic.adr: unknown tag <$tag>, rendering its children only"
+			walk_children $path
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# head/foot/cover are document-level directives, not in-place content:
+# a cover page ends with a page break (frame new), which bakes in
+# whatever header/footer is active *at that moment* for the next page.
+# If <head>/<foot> happened to come after <cover> in the source XML,
+# processing everything in document order would print page 2 with the
+# driver's default header/footer instead of the real one. So both
+# passes below run once, up front, before the main content walk (which
+# treats head/foot/cover as no-ops, see dispatch above) -- independent
+# of where the tags actually appear in the input.
+# ---------------------------------------------------------------------
+
+proc prepass_headfoot {path} {
+
+	cursor .w
+	eval .w locate $path
+	set names [.w list]
+	set i 0
+
+	foreach tag $names {
+		set childpath [concat $path "#$i"]
+		switch -- $tag {
+			head { render_headfoot $childpath setheader }
+			foot { render_headfoot $childpath setfooter }
+			p - b - h1 - h2 - h3 - h4 - table - image - pagebreak - space - toc { }
+			default { prepass_headfoot $childpath }
+		}
+		incr i
+	}
+}
+
+proc find_cover_path {path} {
+
+	cursor .w
+	eval .w locate $path
+	set names [.w list]
+	set i 0
+
+	foreach tag $names {
+		set childpath [concat $path "#$i"]
+		if {$tag == "cover"} { return $childpath }
+		if {[lsearch {p b h1 h2 h3 h4 head foot table image pagebreak space toc} $tag] < 0} {
+			set found [find_cover_path $childpath]
+			if {$found != ""} { return $found }
+		}
+		incr i
+	}
+	return ""
+}
+
+# find_toc: does a <toc> tag exist anywhere? Only presence matters --
+# write_toc collects its entries from every <h1>-<h4> already printed
+# (via title{}'s call to label), not from the tag's position or content.
+
+proc find_toc {path} {
+
+	cursor .w
+	eval .w locate $path
+	set names [.w list]
+	set i 0
+
+	foreach tag $names {
+		set childpath [concat $path "#$i"]
+		if {$tag == "toc"} {
+			return 1
+		}
+		if {[lsearch {p b h1 h2 h3 h4 head foot cover table image pagebreak space} $tag] < 0} {
+			if {[find_toc $childpath]} { return 1 }
+		}
+		incr i
+	}
+	return 0
+}
+
+# ---------------------------------------------------------------------
+# render_* -- one per tag. Each creates its own cursor from `path`.
+# ---------------------------------------------------------------------
+
+proc render_p {path bold} {
+
+	cursor .n
+	eval .n locate $path
+
+	set align [.n attr align -- "left"]
+	set right 0
+	if {$align == "right"} { set right 1 }
+
+	if {$bold} {
+		btext [.n value] $right
+	} else {
+		text [.n value] $right
+	}
+}
+
+proc render_h {tag path} {
+
+	cursor .n
+	eval .n locate $path
+
+	set level [string index $tag 1]
+
+	# chapter{} (common.adr) wraps title{}: it adds auto-numbering (1,
+	# 1.1, 1.2...) and is also what registers the heading into
+	# autodoc.toc.* for write_toc to find later -- calling title{}
+	# directly, as an earlier version of this script did, silently
+	# produces an empty table of contents.
+	chapter $level [.n value]
+}
+
+# shared by <head> and <foot> -- proc name (setheader/setfooter) is
+# passed in so both can reuse the same left/center/right lookup.
+
+proc render_headfoot {path proc_name} {
+
+	cursor .n
+	eval .n locate $path
+
+	set l [.n value left -- ""]
+	set c [.n value center -- ""]
+	set r [.n value right -- ""]
+
+	frame $proc_name "$l" "$c" "$r"
+}
+
+proc render_cover {path} {
+
+	global g_cover_title
+	global g_cover_text
+
+	# coverTitle/coverText are TCL globals set from the -7/-8 CLI
+	# options (autodocCmd -7 "title" -8 "text"), via CMedia::setMediaOnFS
+	# -> CFrame::SetCover, before any TCL runs. An XML <cover> tag takes
+	# priority; either half missing from it (or no <cover> tag in the
+	# document at all) falls back to whatever -7/-8 provided, so a
+	# caller who prefers to set the cover from the command line instead
+	# of the input file still gets one.
+	global coverTitle
+	global coverText
+
+	if {$path != ""} {
+		cursor .n
+		eval .n locate $path
+		set g_cover_title [.n value title -- $coverTitle]
+		set g_cover_text [.n value text -- $coverText]
+	} else {
+		set g_cover_title $coverTitle
+		set g_cover_text $coverText
+	}
+
+	coverpage
+}
+
+proc render_table {path} {
+
+	global g_table_seq
+
+	incr g_table_seq
+	set tvar "gtab$g_table_seq"
+
+	cursor .t
+	eval .t locate $path
+	set rownames [.t list]
+
+	# column count: from the first <row>'s cell count
+	set ncols 0
+	set ri 0
+	foreach rn $rownames {
+		if {$rn == "row"} {
+			cursor .r0
+			eval .r0 locate $path "#$ri"
+			set ncols [llength [.r0 list]]
+			break
+		}
+		incr ri
+	}
+	if {$ncols == 0} { return }
+
+	# v1: equal-width columns. explicit per-column widths (e.g. a
+	# width="..." attribute on <table>) is a natural follow-up.
+	set colw [expr {1600 / $ncols}]
+	set widths {}
+	for {set c 0} {$c < $ncols} {incr c} { lappend widths $colw }
+
+	eval tdef $tvar $widths
+
+	set ri 0
+	foreach rn $rownames {
+
+		if {$rn == "row"} {
+
+			cursor .rw
+			eval .rw locate $path "#$ri"
+
+			set cells {}
+			set ci 0
+			foreach cn [.rw list] {
+				cursor .cl
+				eval .cl locate $path "#$ri" "#$ci"
+				lappend cells [.cl value]
+				incr ci
+			}
+			eval ttrow $tvar $cells
+		}
+		incr ri
+	}
+
+	trun $tvar
+}
+
+proc render_image {path} {
+
+	cursor .n
+	eval .n locate $path
+
+	set src [.n attr src -- ""]
+	if {$src == ""} { return }
+
+	set width [.n attr width -- ""]
+	if {$width != ""} {
+		bitmap $src $width
+	} else {
+		bitmap $src
+	}
+}
+
+proc render_space {path} {
+
+	cursor .n
+	eval .n locate $path
+
+	set n [.n attr n -- "1"]
+	space $n
+}
+
+# ---------------------------------------------------------------------
+# Entry point
+# ---------------------------------------------------------------------
+
+# Self-dispatch: if the outermost tag declares a different report via
+# a name attribute (e.g. <report name="other.adr">...</report>), hand
+# off to that script instead of walking the tree ourselves. This makes
+# `-r generic.adr` a stable, always-the-same command line -- which
+# script actually renders a given document can be controlled from the
+# XML data itself, not just from the command line. name is read off
+# whatever tag is at the root's first child (position #0), regardless
+# of what that tag is actually called; if it's absent, or matches this
+# script's own filename, generic.adr renders the document itself as
+# usual.
+
+cursor .self
+eval .self locate {#0}
+set g_this_script [file tail [info script]]
+set g_wanted_report [.self attr name -- $g_this_script]
+
+if {$g_wanted_report != "" && $g_wanted_report != $g_this_script} {
+
+	run_file $g_wanted_report
+
+} else {
+
+	prepass_headfoot {}
+	render_cover [find_cover_path {}]
+	set g_want_toc [find_toc {}]
+	walk_children {}
+	if {$g_want_toc} { write_toc }
+}

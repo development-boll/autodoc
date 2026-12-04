@@ -1,0 +1,149 @@
+# 
+#  autoDOC:  fortigate.adr
+#
+#	Default report for Fortinet Fortigate
+# 	
+#	starting with autodoc version 8.4 we have a new structure
+#       for the Fortigate reports.
+#       To simplify the usage of selecting the right report, we
+#       have only one Fortigate media type the user must choose from.
+#
+# 	After reading the config file into the TRB, the framework will 
+#       always trigger fortigate.adr. Here we can check the version
+#       and then  all the right report (forti300.adr, forti400.adr 
+#       etc.). 
+#
+#	we use the runfile command which takes the report from the
+#       drivers directory. This means after installation the
+#       fortixxx.adr files are places in the drivers directory.
+#	
+#
+# #####################################################################
+# 
+#  (c)2006-2021 BOLL Engineering AG
+#  ALL RIGHTS RESERVED	
+#
+# ####################################################################
+
+
+# ####################################################################
+#
+# System Initialization
+# - the first config line is interpreted
+
+proc sys_init {} {
+    
+	# split config.version
+	set temp  [getprop config.version]
+	set temp  [split $temp ":"]
+	set vlist [split [lindex $temp 0] "-"]
+	
+	# special procedure for VM devices :-(
+	if {[string first "FGT-VM" [getprop config.version]] >= 0} {
+	
+		# version and build_date
+		set ::props(fgt.version) 	[lindex $vlist 2]
+		set ::props(fgt.build_no)	[lindex $vlist 4]
+	
+	# special procedure for devices with a dash within the model name :-(
+	} elseif {[lindex $vlist 0] == "FG" || [lindex $vlist 0] == "FGT"} {
+	
+		# version and build_date
+		set ::props(fgt.version) 	[lindex $vlist 2]
+		set ::props(fgt.build_no)	[lindex $vlist 4]
+
+	# normal procedure for non-special devices 
+	} else {
+		
+		# version and build_date
+		set ::props(fgt.version) 	[lindex $vlist 1]
+		set ::props(fgt.build_no)	[lindex $vlist 3]	
+	}
+}
+
+
+# ####################################################################
+#
+# get firmware version of the fortigate config
+
+sys_init
+
+# Fortigate v3.00
+	if {[getprop fgt.version] == "3.00"} {
+	    print "FortiOS 3.0 is no more supported since autodoc V10."
+		return
+	}
+
+# Fortigate v4.00
+	if {[getprop fgt.version] == "4.00"} {
+	    print "FortiOS 4.0 is no more supported since autodoc V10."
+		return
+	}
+
+# Fortigate v5.00
+	if {[getprop fgt.version] == "5.00"} {
+		run_file forti500.adr
+		return
+	}
+
+
+# Fortigate v5.02 ( = v5.2 )
+	if {[getprop fgt.version] == "5.02"} {
+		run_file forti520.adr
+		return
+	}
+
+# Fortigate v5.04 ( = v5.4 )
+	if {[getprop fgt.version] == "5.04"} {
+		run_file forti540.adr
+		return
+	}
+	
+# Fortigate v5.6 
+	if {[string range [getprop fgt.version] 0 3] == "5.6."} {
+		run_file forti560.adr
+		return
+	}
+	
+# Fortigate v6.0
+	if {[string range [getprop fgt.version] 0 3] == "6.0."} {
+		run_file forti600.adr
+		return
+	}
+
+# Fortigate v6.2
+	if {[string range [getprop fgt.version] 0 3] == "6.2."} {
+		run_file forti620.adr
+		return
+	} 
+
+# Fortigate v6.4
+	if {[string range [getprop fgt.version] 0 3] == "6.4."} {
+		run_file forti640.adr
+		return
+	}
+
+# Fortigate v7.0 / v7.2
+	if {[string range [getprop fgt.version] 0 3] == "7.0."} {
+		run_file forti700.adr
+		return
+	}
+
+# Fortigate v7.4
+	if {[string range [getprop fgt.version] 0 3] == "7.4."} {
+		run_file forti740.adr
+		return
+	}	
+# Fortigate v7.6
+	if {[string range [getprop fgt.version] 0 3] == "7.6."} {
+		run_file forti760.adr
+		return
+	}		
+	run_file forti760.adr
+	return
+	
+	
+
+
+print "This software version has no support for documenting Fortigate version [getprop fgt.version]."
+print "Please check for a newer version on www.autodoc.com."

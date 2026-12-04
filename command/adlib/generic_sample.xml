@@ -1,0 +1,26 @@
+<report>
+<cover><title>Generic XML Demo</title><text>Rendered entirely from a plain XML file, no report-specific script.</text></cover>
+<head><left>Generic Demo</left><center>autodoc</center><right>Confidential</right></head>
+<foot><left>Page</left><right>(c) 2026 BOLL Engineering AG</right></foot>
+<toc/>
+<h1>Section One</h1>
+<p>This is a plain paragraph, rendered with the portable text proc.</p>
+<p align="right">This paragraph is right-aligned.</p>
+<b>This paragraph is bold.</b>
+<h2>A Table</h2>
+<table>
+<row><cell>Name</cell><cell>Value</cell><cell>Note</cell></row>
+<row><cell>alpha</cell><cell>1</cell><cell>first row</cell></row>
+<row><cell>beta</cell><cell>2</cell><cell>second row</cell></row>
+</table>
+<h3>An Image</h3>
+<image src="autodoc_logo_hi.png" width="300"/>
+<space n="2"/>
+<h4>Unknown Tag Handling</h4>
+<weird>
+<p>This paragraph is inside a tag the script has never heard of.</p>
+</weird>
+<pagebreak/>
+<h1>Section Two</h1>
+<p>Content after an explicit page break.</p>
+</report>

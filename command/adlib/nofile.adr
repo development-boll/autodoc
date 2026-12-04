@@ -1,0 +1,52 @@
+# 
+#  autoDOC PRO:  gdidrv.adr
+#
+#	Failure Dummy GDI Driver 
+#       dummy driver use if open of input file failed
+#
+#
+############################################################
+# 
+#  (c)2001-2002 BOLL Engineering AG	
+#
+
+
+# add frame for margins (Satzspiegel)
+# first frame for general margins
+# relative to physical frame
+#
+frame clean
+frame add 200 150 -150 -150
+frame push
+
+# current fixpos will be used for all header/footer processing
+#
+frame hfrect
+
+# Add another frame to not print into headers/footers
+#
+frame add * +10 * -10
+frame push
+
+# keep current frame as clipping rectangle
+frame clip
+
+# Initializing...
+
+#label 1 "Start of Document" 0 0 0 0
+
+draw autodoc_logo_hi.bmp size 800 +0 +0
+
+font "Arial" 80
+space 3
+
+font "Arial" 40
+text "Please open your Firewall Configuration File in Menu 'File' -> 'Open File...'"
+text "If you need instructions on how to get the config file please go to http://www.autodoc.ch/faq.html"
+space 2
+text "Activate License(s) in Menu 'Edit' -> 'License...'"
+text "Change Settings in Menu 'Edit' -> 'Configuration...'"
+
+
+
+

@@ -1,0 +1,422 @@
+# 
+#  autoDOC PRO:  htmldrv.adr
+#
+#	HTML Driver 
+#       implements driver interface for HTML Output 
+#
+#
+############################################################
+# 
+#  (c)2001-2011 BOLL Engineering AG	
+#
+
+# updated for V9, 2011
+#
+
+# THE font family
+set fontname "Arial"
+
+# chapter fonts 
+set chfont(0) "70" 
+set chfont(1) "50"
+set chfont(2) "45"
+set chfont(3) "40"
+
+# generic fontsizes ultra small - ultra big	
+set fontsize(usmall) 20
+set fontsize(vsmall) 25
+set fontsize(small)  30
+set fontsize(norm)   35
+set fontsize(big)    40
+set fontsize(vbig)   50
+set fontsize(ubig)   60
+set fontsize(sbig)   70
+
+# no header/footer processing in html
+set printhf 0
+
+# package initialization
+
+writeln "frameset" {<!-- frames -->}
+writeln "frameset" {<frameset cols="25%,*">}
+writeln "frameset" "<frame name='toc' src='$exportfile-toc.html' marginwidth='20%' scrolling='Auto' frameborder='0'>"
+writeln "frameset" "<frame name='data' src='$exportfile-data.html' marginwidth='*' scrolling='Auto' frameborder='0'>"
+writeln "frameset" {</frameset>}
+
+writeln "toc" {<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">}
+writeln "toc" "<html>"
+writeln "toc" "<head>"
+writeln "toc" {<meta name="Description" CONTENT="autoDOC Report exported to HTML format">}
+writeln "toc" {<meta name="Generator" CONTENT="autodoc http://www.autodoc.ch">}
+writeln "toc" {<meta name="Keywords" CONTENT="autoDOC WatchGuard Firebox Configuration Report">}
+writeln "toc" "<title>autoDOC Report</title>"
+writeln "toc" "<STYLE type='text/css'>"
+writeln "toc" "<!--"
+writeln "toc" "BODY {font-family:Arial,Helvetica,Univers,'Zurich BT',sans-serif;font-size:8pt;}"
+writeln "toc" "TH {font-family:Arial,Helvetica,Univers,'Zurich BT',sans-serif;font-size:8pt;}"
+writeln "toc" "TD {font-family:Arial,Helvetica,Univers,'Zurich BT',sans-serif;font-size:8pt;}"
+writeln "toc" "P {font-family:Arial,Helvetica,Univers,'Zurich BT',sans-serif;font-size:8pt;}"
+writeln "toc" "A {font-family:Arial,Helvetica,Univers,'Zurich BT',sans-serif;font-size:8pt;}"
+writeln "toc" "H3 {font-family:Arial,Helvetica,Univers,'Zurich BT',sans-serif;font-size:10pt;color:#000099;margin-bottom:10;margin-top:0}"
+writeln "toc" "H2 {font-family:Arial,Helvetica,Univers,'Zurich BT',sans-serif;font-size:12pt;color:#000099;margin-bottom:12;margin-top:0}"
+writeln "toc" "H1 {font-family:Arial,Helvetica,Univers,'Zurich BT',sans-serif;font-size:14pt;color:#000099;margin-bottom:14;margin-top:0}"
+writeln "toc" "HR {color:#000099}"
+writeln "toc" "-->"
+writeln "toc" "</STYLE>"
+writeln "toc" "</head>"
+writeln "toc" {<BODY BGCOLOR="#FFFFFF" LINK="#666699" VLINK="#666699" ALINK="#FF0000">}
+writeln "toc" "<br><h1>Table of Contents</h1>"
+writeln "toc" "<table>"
+
+writeln {<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">}
+writeln "<html>"
+writeln "<head>"
+writeln {<meta name="Description" CONTENT="autoDOC Report exported to HTML format">}
+writeln {<meta name="Generator" CONTENT="autodoc http://www.autodoc.ch">}
+writeln {<meta name="Keywords" CONTENT="autoDOC WatchGuard Firebox Configuration Report">}
+writeln "<title>autoDOC Report</title>"
+writeln "<STYLE type='text/css'>"
+writeln "<!--"
+writeln "BODY {font-family:Arial,Helvetica,Univers,'Zurich BT',sans-serif;font-size:8pt;}"
+writeln "TH {font-family:Arial,Helvetica,Univers,'Zurich BT',sans-serif;font-size:8pt;}"
+writeln "TD {font-family:Arial,Helvetica,Univers,'Zurich BT',sans-serif;font-size:8pt;}"
+writeln "P {font-family:Arial,Helvetica,Univers,'Zurich BT',sans-serif;font-size:8pt;}"
+writeln "A {font-family:Arial,Helvetica,Univers,'Zurich BT',sans-serif;font-size:8pt;}"
+writeln "H3 {font-family:Arial,Helvetica,Univers,'Zurich BT',sans-serif;font-size:10pt;color:#000099;margin-bottom:10;margin-top:0}"
+writeln "H2 {font-family:Arial,Helvetica,Univers,'Zurich BT',sans-serif;font-size:12pt;color:#000099;margin-bottom:12;margin-top:0}"
+writeln "H1 {font-family:Arial,Helvetica,Univers,'Zurich BT',sans-serif;font-size:14pt;color:#000099;margin-bottom:14;margin-top:0}"
+writeln "HR {color:#000099}"
+writeln "-->"
+writeln "</STYLE>"
+writeln "</head>"
+writeln {<BODY BGCOLOR="#FFFFFF" LINK="#666699" VLINK="#666699" ALINK="#FF0000">}
+
+# call this to finish job
+#
+proc finalize {} {
+	writeln "Created by <a href='http://www.autodoc.ch' target='autoDOC'>autoDOC</a>"
+	writeln "</body></html>"
+	writeln "toc" "</table><br>"	
+	writeln "toc" "Created by <a href='http://www.autodoc.ch' target='autoDOC'>autoDOC</a><br><br>"
+	writeln "toc" "</body></html>"
+}
+
+proc vbitmap args {
+	global exportfile
+	eval bm_bitmap savejpg "\"$exportfile-pic1.jpg\"" $args
+	writeln "<img src='$exportfile-pic1.jpg' border='0' alt=''>"
+}
+
+#  standard procedures -----------------------------------
+
+# write text to output device
+#
+proc text {data {right 0}} {
+
+	# generic lower level print function
+	#
+	return [writeln "$data"]
+}
+
+proc btext {data {right 0}} {
+
+	# print in bold
+	#
+	return [writeln "<b>$data</b>"]
+}
+
+# process as section, i.e. do not insert any
+# page breaks into section but move to next
+# page if needed.
+# (this one is a dummy for non-paged output)
+#
+proc section {body} {
+	uplevel $body
+}
+
+# title processing. 
+# synopsis: title <level> <title prefix> <title text> [<bitmap>]
+#
+# 	level: 1-4 	from main to subtitle
+# 	prefix: 	normally a number like 1.1
+#	text:		title's text like "Default Settings"
+#	bitmap:		bitmap to display left from the title
+#
+proc title {level num text {bitmap ""}} {
+	global exportfile
+	writeln "<a name='$num'></a>"
+	writeln "<h$level>$num $text</h$level>"
+	writeln "toc" "<tr><td nowrap>"
+	for {set i 0} {$i < $level} {incr i} {
+		writeln "toc" "&nbsp;&nbsp;&nbsp;"
+	}
+	writeln "toc" "<a target='data' href='$exportfile-data.html#$num'>$num $text</a></td></tr>"
+}
+
+# p_title: paragraph title without numbering. 
+# synopsis: p_title <title text>
+#
+#	text:		title's text like "Default Settings"
+#
+proc p_title {text} {
+	writeln "<strong>$text</strong><br><br>"
+}
+
+###### TABLES
+
+# table V4
+
+proc tab {tname args} {
+
+	table4 $tname
+	$tname tabul 1
+	eval $tname def -h $args
+}
+
+proc row {tname args} {
+
+	eval $tname row -h $args		
+}
+
+
+proc thd {tname args} {
+
+	eval $tname head -h $args
+}
+
+proc tln {tname} {
+
+	$tname line -h
+}	 		
+
+proc run {tname {space 20}} {
+
+	$tname run -h
+}
+
+
+
+# table: create a table 
+#
+# missing arguments: 
+# 	heading (th)
+#	row options 
+# 
+proc table {def args} {
+
+	writeln "<table cellspacing='0' cellpadding='0'>"
+
+	set numcol [llength $def] 
+
+	for {set i 0} {$i < $numcol} {incr i} {
+		set twi [lindex $def $i]
+		if {$twi < 0} {
+			set tw($i) [expr abs($twi)]
+			set aj($i) "right"
+		} else {
+			set tw($i) $twi
+			set aj($i) "left"
+		}		
+	}	
+
+	foreach rows $args {
+	foreach row "$rows" {
+
+		set i 0
+		
+		writeln "<tr>"
+
+
+		if {$row == "--"} {
+			writeln "<td colspan=$numcol valign='top'><hr></td></tr>"
+			continue			
+		}
+
+		# dont break a row
+		
+		section {
+
+			foreach col "$row" {
+			 
+				writeln "<td width=\"$tw($i)\" align=\"$aj($i)\" valign='top'>"	
+
+				# really do it
+			
+				uplevel "$col"
+
+				writeln "</td>"
+
+				incr i
+
+			}		
+
+		}
+		writeln "</tr>"
+	}
+	}
+	writeln "</table><br>"
+}
+
+
+# draw a bitmap and optionally resize it.
+#
+# synopsis: bitmap <bmp-name> [<width>]
+#
+proc bitmap {bmp {width ""}} {
+
+	# currently ignored
+}
+
+# add space.
+#
+# synopsis: addspace <space>
+#
+proc addspace {space} {
+	for {set i 0} {$i < $space} {incr i 70} {
+		writeln "<br>"
+	}
+}
+
+proc space {{val 1}} {
+	addspace [expr $val * 30]
+}
+
+proc newpage {} {
+	#mbox "Hurra a new Page is requested"
+}
+
+proc coverpage {} {
+	global coverTitle
+	global coverText
+	global date time
+	global exportfile
+	global SOHO
+    global FIREBOX
+    global fgt
+	
+	writeln "<br><br><br><br>"
+	writeln "<h1>$coverTitle</h1>"
+
+	# what type of firebox do we describe?
+	#
+	set SOHO 0
+	if {[getprop FDATE] != ""} {
+		set SOHO 1
+	}
+
+	# draw a picture as jpeg
+	bm_bitmap savejpg "$exportfile-pic0.jpg" height 600 width 1200 {
+
+		#draw appropriate box
+		if {$FIREBOX == "VClass"} {
+			switch [getprop profile.for-model] {	
+			  "V10"  { draw v10.bmp resize 3.0 125 200 }
+			  "V60" -
+			  "V60L" -
+			  "V80"  { draw v60.bmp resize 3.0 100 200 }
+			  "V100" { draw v100.bmp resize 3.0 100 200 }
+            }
+            
+        } elseif {$FIREBOX == "Fireware"} {
+
+            switch [xml_value profile for-model]  {
+                "X500"   -
+                "X700"   -
+                "X1000"  -
+                "X2500"  { draw fbx.bmp resize 1.0 100 200 }
+                "X5000"  -
+                "X6000"  -
+                "X8000"  { draw fbxpeak.bmp resize 1.5 100 200 }
+                "X550e"  { draw xCore-e_4p.bmp resize 1.5 100 200 }
+                "X750e"  -
+                "X1250e" { draw xCore-e_8p.bmp resize 1.5 100 200 }
+                "X5500e" -
+                "X6500e" -
+                "X8500e" { draw xpeak-ef.bmp resize 1.5 100 200 }
+            }
+                
+        } elseif {$FIREBOX == "FORTINET" || $FIREBOX == "FORTINET28" || $FIREBOX == "FORTINET30"} {
+            set picture "[getprop fgt.model].bmp"
+			draw $picture 100 200 
+
+		} else {
+			global SOHO
+			if  {$SOHO == 0}  {
+				if {[string range [getmodel] 0 9] == "Firebox II"} {
+					draw fb4500.bmp resize 3.0 100 200
+				} elseif {[string range [getmodel] 0 8] == "Firebox X"} {
+					draw fbx.bmp 100 200
+				}
+			} elseif {$SOHO == 1 && [string range [getprop FVER] 0 1] == "6"} {
+				draw soho6.bmp 200 200	
+			} else {
+				draw soho.bmp 200 200	
+
+			}
+		}
+	}
+
+	writeln "<img src='$exportfile-pic0.jpg' border='0' alt='Firebox'>"
+	
+	#writeln "<br><br>"
+	writeln "<p><strong>$coverText</strong></p><br><br>"
+
+
+    if {$FIREBOX == "VClass"} {
+        writeln "<p><strong>Vclass:  [getprop profile.for-model]</strong></p>"
+        writeln "<p><strong>WatchGuard VClass - Version [getprop profile.for-version] (Service Pack-[getprop profile.product-grade])</strong></p><br>"
+        
+    } elseif {$FIREBOX == "Fireware"} {
+        xml_locate profile
+        writeln "<p><strong>Firebox:  [xml_value system-parameters system-name]</strong></p>"
+        writeln "<p><strong>Model: [xml_value for-model]</strong></p>"
+        writeln "<p><strong>Firmware Version: [xml_value for-version]</strong></p>"
+        writeln "<p><strong>Contact: [xml_value system-parameters system-contact]</strong></p>"
+        writeln "<p><strong>Location: [xml_value system-parameters location]</strong></p><br>"
+
+        
+    } elseif {$FIREBOX == "FORTINET"} {
+        
+        if {[getprop system.ha.mode] == "" || [getprop system.ha.mode] == "standalone"} {
+            writeln "<p><strong>Fortigate [getprop fgt.model]</strong></p>"
+        } else {
+            writeln "<p><strong>Fortigate [getprop fgt.model] - Cluster ([string toupper [getprop system.ha.mode]])</strong></p>"
+        }
+        writeln "<p><strong>Firmware Version: FortiOS [getprop fgt.version] [getprop fgt.build_no] (build date [getprop fgt.build_date])</strong></p><br>"
+
+    } elseif {$FIREBOX == "FORTINET28"} {
+        
+        if {[getprop config.system.ha.mode] == "" || [getprop config.system.ha.mode] == "standalone"} {
+            writeln "<p><strong>Fortigate [getprop fgt.model]</strong></p>"
+        } else {
+            writeln "<p><strong>Fortigate [getprop fgt.model] - Cluster ([string toupper [getprop system.ha.mode]])</strong></p>"
+        }
+        writeln "<p><strong>Firmware Version: FortiOS [getprop fgt.version] [getprop fgt.build_no] (build date [getprop fgt.build_date])</strong></p><br>"
+        
+    } elseif {$FIREBOX == "FORTINET30"} {
+        
+        if {[getprop global.system.ha.mode] == "" || [getprop global.system.ha.mode] == "standalone"} {
+            writeln "<p><strong>Fortigate [getprop fgt.model]</strong></p>"
+        } else {
+            writeln "<p><strong>Fortigate [getprop fgt.model] - Cluster ([string toupper [getprop global.system.ha.mode]])</strong></p>"
+        }
+        writeln "<p><strong>Firmware Version: FortiOS [getprop fgt.version] [getprop fgt.build_no] (build date [getprop fgt.build_date])</strong></p><br>"
+        
+    } elseif {$SOHO == 0} {
+
+        writeln "<p><strong>Firebox:  [getprop config.watchguard.id]</strong></p>"
+		writeln "<p><strong>WatchGuard Firebox System - Version [getversion]</strong></p><br>"
+
+    } else {
+        
+		set Firmware "[getprop FVER]"
+        writeln "<p><strong>Firebox:  SOHO</strong></p>"
+        writeln "<p><strong>Firebox SOHO Firmware Version: $Firmware</strong></p><br>"
+	}
+
+	writeln "<p><strong>Report printed on [info hostname] at $date $time</strong></p><br><br><hr><br>"
+}
+
+
+proc write_toc {} {
+}
