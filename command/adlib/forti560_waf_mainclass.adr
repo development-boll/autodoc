@@ -1,0 +1,16 @@
+#######################################
+##
+## Web Application Firewall
+## - Signatures
+
+set waf_mainclass(10000000)   "Cross Site Scripting"
+set waf_mainclass(20000000)   "Cross Site Scripting (Extended)"
+set waf_mainclass(30000000)   "SQL Injection"
+set waf_mainclass(40000000)   "SQL Injection (Extended)"
+set waf_mainclass(50000000)   "Generic Attacks"
+set waf_mainclass(60000000)   "Generic Attacks (Extended)"
+set waf_mainclass(70000000)   "Trojans"
+set waf_mainclass(80000000)   "Information Disclosure"
+set waf_mainclass(90000000)   "Known Exploits"
+set waf_mainclass(100000000)   "Credit Card Detection"
+set waf_mainclass(110000000)   "Bad Robot"

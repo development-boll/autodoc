@@ -1,0 +1,369 @@
+# 
+#  	autodoc: common.adr
+#
+#	Initialization script, always executed first 
+#
+#  	style sheet and common procedures kept here
+#
+############################################################
+# 
+#  (c)2001-2017 BOLL Engineering AG	
+#
+
+#  standard procedures -----------------------------------
+
+
+# this is a dummy, getversion will be overwritten later.
+# this was used for old WG versions.
+#
+proc getversion {} {
+	return "unknown"
+}
+
+# getmodel: not used anymore
+#
+proc getmodel {} {
+	return "unknown"
+}
+
+proc pelem {property elem} {
+	return [lindex [getprop $property] $elem]
+}
+
+proc yesno {prop} {
+	set v [getprop $prop]
+	if {$v == "1"} {
+		return "yes"
+	} elseif {$v == "0"} {
+		return "no"
+	} elseif {$v == ""} {
+		return "no"
+	} 
+	return "$v"
+}
+
+proc truefalse {prop} {
+    set v [getprop $prop]
+	if {$v == "true"} {
+		return "yes"
+	} elseif {$v == "false"} {
+		return "no"
+	} 
+	return "$v"
+}
+
+proc getprop {i {defaultValue ""}} {
+	upvar #0 props px
+
+	set key [keyConvert $i]
+
+	if [info exists px($key)] {
+		set val [keyDecode $px($key)]
+	} else {
+		set val ""
+	}
+
+	if { $val == "" } {
+		return $defaultValue
+	}
+
+	return $val
+}
+
+proc gettrim {i {defaultValue ""}} {
+	upvar #0 props px
+
+	set key [keyConvert $i]
+
+	if [info exists px($key)] {
+		set val [keyDecode $px($key)]
+	} else {
+		set val ""
+	}
+
+	if { $val == "" } {
+		return $defaultValue
+	}
+
+	return [string trim $val {"}]
+}
+
+proc trim {i} {
+
+	return [string trim $i {"}]
+}
+
+proc decode {i} {
+    
+    return [keyDecode $i]
+}
+
+proc enumprop {i} {
+	upvar #0 props px
+
+	set key [keyConvert $i]
+
+	set num [llength [split $key .]]
+	set mylist [array names px "$key.*"]
+
+	set lvx {}
+	foreach p $mylist {
+		lappend lvx [keyDecode [lindex [split $p .] $num]]
+	}
+
+	return [lsort -dictionary -unique $lvx]
+}
+
+proc enumprop_raw {i} {
+    upvar #0 props px
+    
+    set key [keyConvert $i]
+    
+    set num [llength [split $key .]]
+    set mylist [array names px "$key.*"]
+  
+    set lvx {}
+    foreach p $mylist {
+        lappend lvx [lindex [split $p .] $num]
+    }
+    
+    return [lsort -dictionary -unique $lvx]
+}
+
+proc enumprop_sort_ascii {i} {
+	upvar #0 props px
+
+	set key [keyConvert $i]
+ 
+	set num [llength [split $key .]]
+	set mylist [array names px "$key.*"]
+
+	set lvx {}
+	foreach p $mylist {
+		lappend lvx [keyDecode [lindex [split $p .] $num]]
+	}
+
+	return [lsort -unique $lvx]
+}
+
+proc enumprop_unsorted {i} {
+	upvar #0 props px
+
+	set key [keyConvert $i]
+
+	set num [llength [split $key .]]
+	set mylist [array names px "$key.*"]
+
+	set lvx {}
+	foreach p $mylist {
+		lappend lvx [keyDecode [lindex [split $p .] $num]]
+	}
+
+	return $lvx
+}
+
+proc enumusers {} {
+	upvar #0 props px
+	
+	set mylist [array names px users.*.groups]
+
+	set lvx {}
+	foreach p $mylist {
+		regexp {users\.(.*)\.groups} $p all vx
+		lappend lvx $vx
+	} 
+	return [lsort -dictionary -unique $lvx]
+}
+
+# return network address from hostaddress and network mask
+#
+proc network {ip mask} {
+		
+	set nw(0) [expr [lindex [split $ip .] 0] & [lindex [split $mask .] 0]]
+	set nw(1) [expr [lindex [split $ip .] 1] & [lindex [split $mask .] 1]]
+	set nw(2) [expr [lindex [split $ip .] 2] & [lindex [split $mask .] 2]]
+	set nw(3) [expr [lindex [split $ip .] 3] & [lindex [split $mask .] 3]]
+
+	return "$nw(0).$nw(1).$nw(2).$nw(3)"
+}
+
+# protoname: return names of common IP protocol
+#
+proc protoname {proto} {
+
+	set protname(1) 	ICMP
+	set protname(2) 	IGMP
+	set protname(6)		TCP
+	set protname(17) 	UDP
+	set protname(47) 	GRE
+	set protname(50) 	ESP
+	set protname(51) 	AH
+	
+	set pname $proto	
+	if {[info exists protname($proto)]} {
+		set pname $protname($proto)
+	}
+	return $pname
+}
+
+#----------------------------------------------------------------------------------------
+
+# formatting options, style guide
+
+# chapter headings
+set chapter(0) 0
+set chapter(1) 0
+set chapter(2) 0
+set chapter(3) 0
+set chapter(4) 0
+set chapter(5) 0
+
+# THE font family
+set fontname "Arial"
+
+# generic fontsizes ultra small - ultra big	
+set fontsize(usmall) 20
+set fontsize(vsmall) 25
+set fontsize(small)  30
+set fontsize(norm)   35
+set fontsize(big)    40
+set fontsize(vbig)   50
+set fontsize(ubig)   60
+set fontsize(sbig)   70
+
+# linked style vars
+set style_tabul 1
+
+proc nfont {name} {
+	global fontname fontsize
+
+	font $fontname $fontsize($name)
+}
+
+proc bfont {name} {
+	global fontname fontsize
+
+	font $fontname $fontsize($name) bold
+}
+
+proc chapter {lev title {bitmap ""}} {
+	upvar #0 chapter cx
+	upvar #0 props px
+	global chfont fontname fontsize page
+	
+	set ix [expr $lev-1]
+	incr cx($ix) 1	
+		
+	set tckey ""
+	set blanks ""
+
+	for {set i 0} {$i < 6} {incr i} {
+				
+		if { $i < $lev } {
+			if {$i == 0} {
+				set text "$cx($i)"
+				if {$lev == 1} {
+					set text "$text."
+				}
+			} else {
+				set text "$text.$cx($i)"		
+				set blanks "   $blanks"		
+			}
+		} else {
+			set cx($i) 0
+		}		
+
+		set tckey_new [format "%03d" $cx($i)]
+		set tckey "$tckey$tckey_new"
+	}
+	
+	set px(autodoc.toc.$tckey.blanks)  "$blanks"
+	set px(autodoc.toc.$tckey.level) $lev
+	set px(autodoc.toc.$tckey.chno)  "$text"
+	set px(autodoc.toc.$tckey.title) "$title"
+	
+	title $lev "$text" "$title" "$bitmap"
+	
+	# title could have moved the text to a new
+	# page. So we need to run title first 
+	#
+	set px(autodoc.toc.$tckey.page)  $page
+}
+ 
+#----------------------------------------------------------------------------------------
+
+# table helper functions
+
+proc tdef {tab args} {
+
+	upvar $tab t
+
+	set t {}
+	foreach v $args {
+
+		lappend t $v
+	}
+	set t [list $t]
+}
+
+proc trow {tab args} {
+
+	upvar $tab t
+
+	set v2 {}
+	foreach v $args {
+		lappend v2 $v
+	}
+	lappend t [list $v2]
+}
+
+
+proc ttrow {tab args} {
+	
+	upvar $tab t
+	
+	set v2 {}
+	foreach v $args {
+		lappend v2 [list text "$v "]
+	}
+	lappend t [list $v2]
+}
+
+proc ttbrow {tab args} {
+	
+	upvar $tab t
+	
+	set v2 {}
+	foreach v $args {
+		lappend v2 [list btext "$v "]
+	}
+	lappend t [list $v2]
+}
+
+proc trun {tab {space 20}} {
+	
+	upvar $tab t
+	
+	uplevel table $t
+	addspace $space
+}
+
+proc ttrow_pg {tab label propname} {
+	upvar $tab t
+	
+	set this [getprop "$propname"]
+	if {$this != ""} {
+		ttrow t "$label" "$this"
+	}
+}
+
+proc ttrow_py {tab label propname} {
+	upvar $tab t
+	set this [getprop "$propname"]
+	if {$this != ""} {
+		ttrow t "$label" "[yesno $propname]"
+	}
+}
+#----------------------------------------------------------------------------------------
+
+##########################################################################################

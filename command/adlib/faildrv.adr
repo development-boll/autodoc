@@ -1,0 +1,91 @@
+# 
+#  autoDOC PRO:  gdidrv.adr
+#
+#	Failure Dummy GDI Driver 
+#       dummy driver use if open of input file failed
+#
+#
+############################################################
+# 
+#  (c)2001-2002 BOLL Engineering AG	
+#
+
+
+# add frame for margins (Satzspiegel)
+# first frame for general margins
+# relative to physical frame
+#
+frame clean
+frame add 200 150 -150 -150
+frame push
+
+# current fixpos will be used for all header/footer processing
+#
+frame hfrect
+
+# Add another frame to not print into headers/footers
+#
+frame add * +150 * -150
+frame push
+
+# keep current frame as clipping rectangle
+frame clip
+
+# Initializing...
+
+#label 1 "Start of Document" 0 0 0 0
+
+font "Arial" 80 bold
+
+draw ed.bmp size 1600
+#draw autodoc.bmp size 1000 *+600 *+600
+
+#  standard procedures -----------------------------------
+
+# all interface functions must be dummys to 
+# prevent any report to print anything
+
+proc vbitmap args {
+}
+
+proc finalize {} {
+}
+
+proc newpage {} {
+}
+
+proc addspace {space} {
+}
+
+proc space {{val "1"}} {
+}
+
+proc text {data} {
+}
+
+proc btext {data} {
+}
+
+proc section {body} {	
+	uplevel $body
+}
+
+proc title {level num text {bitmap ""}} {
+}
+
+proc p_title {text} {
+}
+
+proc table {def args} {
+}
+
+proc bitmap {bmp {width ""}} {
+}
+
+proc write_toc {} {
+}
+
+proc coverpage {} {
+}
+
+##########################################################################################

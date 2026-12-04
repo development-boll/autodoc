@@ -1,0 +1,19 @@
+#
+# autdoc V10: custom.adr
+#
+# customer specific derivations of autodoc
+#
+
+# customization of autodoc reports
+
+proc custom_coverlogo {} {
+
+	# draw logo
+	# draw "../custom/XXX-head.bmp" resize 2.4 0 0 
+}
+
+proc newpage {} {
+    frame new
+	# draw "../custom/XXX-head.bmp" resize 2.4 0 0 
+}
+

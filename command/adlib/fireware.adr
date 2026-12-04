@@ -1,0 +1,55 @@
+# 
+#  autoDOC:  fireware.adr
+#
+#	Default report for Watchguard Firebox Fireware/XTM
+# 	
+#	starting with autodoc version 8.4 we have a new structure
+#       for the fireware reports.
+#       To simplify the usage of selecting the right report, we
+#       have only one fireware media type the user must choose from.
+#
+# 	After reading the XML file into the TRB, the framework will 
+#       always trigger fireware.adr. Here we can check the version
+#       and then  all the right report (fireware10.adr, firware11.adr 
+#       etc.). 
+#
+#	we use the runfile command which takes the report from the
+#       drivers directory. This means after installation the
+#       firewareXX.adr files are places in the drivers directory.
+#	
+#
+# #####################################################################
+# 
+#  (c)2006-2013 BOLL Engineering AG
+#  ALL RIGHTS RESERVED	
+#
+# ####################################################################
+
+
+# get firmware version of fireware
+set version [xavalue profile for-version]
+set major_version [lindex [split $version .] 0]
+set minor_version [lindex [split $version .] 1]
+set patch_version [lindex [split $version .] 2]
+
+if {$major_version < 11} {
+	run_file fireware10.adr
+	return
+} elseif {$major_version == "11" && $minor_version < 7} {
+	run_file fireware11.adr
+	return
+} elseif {$major_version == "11" && $minor_version >= 7} {
+	run_file fireware11_7.adr
+	return
+} else {
+	run_file fireware12.adr
+	return
+}
+
+
+
+print "This software version has no support for documenting Fireware version $version."
+print "Please check for a newer version on www.autodoc.com."
+
+
+
