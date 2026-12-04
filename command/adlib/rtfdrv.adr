@@ -1,0 +1,333 @@
+# 
+#  autoDOC PRO:  htmldrv.adr
+#
+#	RTF Driver 
+#       implements driver interface for Rich Text Format Output 
+#
+#
+############################################################
+# 
+#  (c)2001-2005 BOLL Engineering AG	
+#
+
+# THE font family
+set fontname "Arial"
+
+# chapter fonts 
+set chfont(0) "70" 
+set chfont(1) "50"
+set chfont(2) "45"
+set chfont(3) "40"
+
+# generic fontsizes ultra small - ultra big	
+set fontsize(usmall) 20
+set fontsize(vsmall) 25
+set fontsize(small)  30
+set fontsize(norm)   35
+set fontsize(big)    40
+set fontsize(vbig)   50
+set fontsize(ubig)   60
+set fontsize(sbig)   70
+
+# no header/footer (yet?)
+set printhf 0
+
+# package initialization
+# we dont create the frame-set and ignore the index
+
+writeln "{\\rtf1\\ansi\\deff28"
+writeln " {\\fonttbl"
+writeln "  {\\f2\\fnil\\fcharset0 Helvetica;}"
+writeln "  {\\f1\fnil\\fcharset0 Arial;}"
+writeln "  {\\f28\fnil\\fcharset0 Verdana;}"
+writeln " }"
+
+
+# call this to finish job
+#
+proc finalize {} {
+
+	writeln " \\par\\parCreated by <a href='http://www.autodoc.ch' target='autoDOC'>autoDOC</a>"
+	writeln "\}"
+}
+
+proc vbitmap args {
+	global exportfile
+	eval bm_bitmap savejpg "\"$exportfile-pic1.jpg\"" $args
+# TODO ***	writeln "<img src='$exportfile-pic1.jpg' border='0' alt=''>"  ***
+}
+
+#  standard procedures -----------------------------------
+
+# write text to output device
+#
+proc text {data {right 0}} {
+
+	# generic lower level print function
+	#
+	return [writeln "$data"]
+}
+
+proc btext {data {right 0}} {
+
+	# print in bold
+	#
+	return [writeln "\\b $data\\b0 "]
+}
+
+# process as section, i.e. do not insert any
+# page breaks into section but move to next
+# page if needed.
+# (this one is a dummy for non-paged output)
+#
+proc section {body} {
+	uplevel $body
+}
+
+# title processing. 
+# synopsis: title <level> <title prefix> <title text> [<bitmap>]
+#
+# 	level: 1-4 	from main to subtitle
+# 	prefix: 	normally a number like 1.1
+#	text:		title's text like "Default Settings"
+#	bitmap:		bitmap to display left from the title
+#
+proc title {level num text {bitmap ""}} {
+#	writeln "<h$level>$num $text</h$level>"
+	writeln "\\b$num $text\\b0"
+}
+
+# p_title: paragraph title without numbering. 
+# synopsis: p_title <title text>
+#
+#	text:		title's text like "Default Settings"
+#
+proc p_title {text} {
+	writeln "\\b $text\\b0\\par\\par "
+}
+
+# table: create a table 
+#
+# missing arguments: 
+# 	heading (th)
+#	row options 
+# 
+proc table {def args} {
+
+
+	set numcol [llength $def]
+
+
+#	for {set i 0} {$i < $numcol} {incr i} {
+#		set twi [lindex $def $i]
+#		if {$twi < 0} {
+#			set tw($i) [expr abs($twi)]
+#			set aj($i) "right"
+#		} else {
+#			set tw($i) $twi
+#			set aj($i) "left"
+#		}		
+#	}	
+
+	writeln "\\par"
+
+	foreach rows $args {
+	foreach row "$rows" {
+
+		set i 0
+
+		if {$row == "--"} {
+#			writeln "<td colspan=$numcol valign='top'><hr></td></tr>"
+			continue			
+		}
+
+		writeln "\\trowd\\trautofit1\\intbl"
+
+		for {set j 1} {$j <= $numcol} {incr j} {
+
+			writeln "\\cellx$j"
+		}
+
+		writeln "\{"
+
+
+
+		# dont break a row
+		
+		section {
+
+			foreach col "$row" {
+			 
+#				writeln "<td width=\"$tw($i)\" align=\"$aj($i)\" valign='top'>"	
+
+				# really do it
+			
+				uplevel "$col"
+
+				writeln "\\cell"
+
+				incr i
+
+			}		
+
+		}
+		writeln "\}"
+		writeln "\{"
+   		writeln "\\trowd\\trautofit1\\intbl"
+
+		for {set j 1} {$j <= $numcol} {incr j} {
+
+			writeln "\\cellx$j"
+		}
+
+		writeln "\\row \}"
+
+	}
+	}
+	writeln "\\intb0"
+}
+
+
+# draw a bitmap and optionally resize it.
+#
+# synopsis: bitmap <bmp-name> [<width>]
+#
+proc bitmap {bmp {width ""}} {
+
+	# currently ignored
+}
+
+# add space.
+#
+# synopsis: addspace <space>
+#
+proc addspace {space} {
+	for {set i 0} {$i < $space} {incr i 70} {
+		writeln "\\par"
+	}
+}
+
+proc space {{val 1}} {
+	addspace [expr $val * 30]
+}
+
+proc newpage {} {
+	#mbox "Hurra a new Page is requested"
+}
+
+proc coverpage {} {
+	global coverTitle
+	global coverText
+	global date time
+	global exportfile
+	global SOHO
+    	global FIREBOX
+    	global fgt
+	
+	writeln "\\par\\par\\par\\par"
+	writeln "\\b$coverTitle\\b0"
+
+	# what type of firebox do we describe?
+	#
+	set SOHO 0
+	if {[getprop FDATE] != ""} {
+		set SOHO 1
+	}
+
+	# draw a picture as jpeg
+	bm_bitmap savejpg "$exportfile-pic0.jpg" height 600 width 1200 {
+
+		#draw appropriate box
+		if {$FIREBOX == "VClass"} {
+			switch [getprop profile.for-model] {	
+			  "V10"  { draw v10.bmp resize 3.0 125 200 }
+			  "V60" -
+			  "V60L" -
+			  "V80"  { draw v60.bmp resize 3.0 100 200 }
+			  "V100" { draw v100.bmp resize 3.0 100 200 }
+            }
+            
+        } elseif {$FIREBOX == "Fireware"} {
+                draw fbx.bmp resize 1.5 500 1500
+                
+        } elseif {$FIREBOX == "FORTINET" || $FIREBOX == "FORTINET28"} {
+            set picture "[getprop fgt.model].bmp"
+			draw $picture 100 200 
+
+		} else {
+			global SOHO
+			if  {$SOHO == 0}  {
+				if {[string range [getmodel] 0 9] == "Firebox II"} {
+					draw fb4500.bmp resize 3.0 1100 1600
+				} elseif {[string range [getmodel] 0 8] == "Firebox X"} {
+					draw fbx.bmp  500 1500
+				}
+			} elseif {$SOHO == 1 && [string range [getprop FVER] 0 1] == "6"} {
+				draw soho6.bmp 200 200	
+			} else {
+				draw soho.bmp 200 200	
+
+			}
+		}
+
+	}
+#TODO
+	writeln "<img src='$exportfile-pic0.jpg' border='0' alt='Firebox'>"
+	
+	#writeln "<br><br>"
+	writeln "\\par\\b$coverText\\b0\\par\\par"
+
+
+    if {$FIREBOX == "VClass"} {
+        writeln "\\par\\bVclass:  [getprop profile.for-model]\\b0"
+        writeln "\\par\\bWatchGuard VClass - Version [getprop profile.for-version] (Service Pack-[getprop profile.product-grade])\\b0\\par"
+        
+    } elseif {$FIREBOX == "Fireware"} {
+        writeln "\\par\\bFirebox:  [getprop profile.for-model]\\b0\\par"
+        writeln "\\par\\bWatchGuard Fireware - Version [getprop profile.for-version] (Service Pack-[getprop profile.product-grade])\\b0\\par"
+        writeln "\\par\bContact: [getprop system-parameters.system-contact]\\b0\\par"
+        writeln "\\par\\bLocation: [getprop system-parameters.location]\\b0\\par"
+
+    } elseif {$FIREBOX == "FORTINET"} {
+        
+        if {[getprop system.ha.mode] == "" || [getprop system.ha.mode] == "standalone"} {
+            writeln "\\par\\bFortigate [getprop fgt.model]\\b0\\par"
+        } else {
+            writeln "\\par\\bFortigate [getprop fgt.model] - Cluster ([string toupper [getprop system.ha.mode]])\\b0\\par"
+        }
+        writeln "\\par\\bFirmware Version: FortiOS [getprop fgt.version] [getprop fgt.build_no] (build date [getprop fgt.build_date])\\b0\\par"
+
+    } elseif {$FIREBOX == "FORTINET28"} {
+        
+        if {[getprop config.system.ha.mode] == "" || [getprop config.system.ha.mode] == "standalone"} {
+            writeln "\\par\\bFortigate [getprop fgt.model]\\b0\\par"
+        } else {
+            writeln "\\par\\bFortigate [getprop fgt.model] - Cluster ([string toupper [getprop system.ha.mode]])\\b0\\par"
+        }
+        writeln "\\par\\bFirmware Version: FortiOS [getprop fgt.version] [getprop fgt.build_no] (build date [getprop fgt.build_date])\\b0\\par"
+
+    } elseif {$SOHO == 0} {
+
+        writeln "\\par\\bFirebox:  [getprop config.watchguard.id]\\b0\\par"
+		writeln "\\par\\bWatchGuard Firebox System - Version [getversion]\\b0\\par"
+
+    } else {
+        
+		set Firmware "[getprop FVER]"
+		writeln "\\par\\bFirebox:  SOHO\\b0\\par"
+		writeln "\\par\\bFirebox SOHO Firmware Version: $Firmware</strong>\\b0\\par"
+	}
+
+	
+#	set Firmware "[getprop FVER]"
+#	if { $Firmware != "" } {
+#		writeln "<p><strong>Firebox SOHO Firmware Version: $Firmware</strong></p><br>"
+#	} else {
+#		writeln "<p><strong>WatchGuard Firebox System - Version [getversion]</strong></p><br>"
+#	}
+	writeln "\\par\\bReport printed on [info hostname] at $date $time\\b0\\par\\par\\par"
+}
+
+
+proc write_toc {} {
+}

@@ -1,0 +1,167 @@
+set web_cat(10)		"Abortion"
+set web_cat(92)		"Pro-Choice"
+set web_cat(93)		"Pro-Lifee"
+
+set web_cat(1)		"Adult Material"
+set web_cat(65)		"Nudity"
+set web_cat(66)		"Adult Content"
+set web_cat(67)		"Sex"
+set web_cat(94)		"Sex Education"
+set web_cat(95)		"Lingerie and Swimsuit"
+
+set web_cat(11)		"Advocacy Groups"
+
+set web_cat(116)	"Bandwidth"
+set web_cat(116)	"Bandwidth"
+set web_cat(108)	"Internet Telephony"
+set web_cat(109)	"Streaming Media"
+set web_cat(113)	"Personal Network Storage and Backup"
+set web_cat(114)	"Internet Radio and TV"
+set web_cat(115)	"Peer-to-Peer File Sharing"
+set web_cat(208)	"Surveillance"
+set web_cat(209)	"Educational Video"
+set web_cat(210)	"Entertainment Video"
+set web_cat(211)	"Viral Video"
+
+set web_cat(2)		"Business and Economy"
+set web_cat(68)		"Financial Data and Services"
+set web_cat(203)	"Hosted Business Applications"
+
+set web_cat(24)		"Drugs"
+set web_cat(88)		"Prescribed Medications"
+set web_cat(89)		"Supplements and Unregulated Compounds"
+set web_cat(90)		"Abused Drugs"
+set web_cat(111)	"Marijuana"
+
+set web_cat(3)		"Education"
+set web_cat(69)		"Cultural Institutions"
+set web_cat(97)		"Educational Institutions"
+set web_cat(118)	"Educational Materials"
+set web_cat(121)	"Reference Materials"
+
+set web_cat(12)		"Entertainment"
+set web_cat(70)		"MP3 and Audio Download Services"
+
+set web_cat(191)	"Extended Protection"
+set web_cat(192)	"Elevated Exposure"
+set web_cat(193)	"Emerging Exploits"
+set web_cat(194)	"Potentially Damaging Content"
+set web_cat(212)	"Dynamic DNS"
+
+set web_cat(13)		"Gambling"
+
+set web_cat(14)		"Games"
+
+set web_cat(4)		"Government"
+set web_cat(72)		"Military"
+set web_cat(73)		"Political Organizations"
+
+set web_cat(27)		"Health"
+
+set web_cat(15)		"Illegal or Questionable"
+
+set web_cat(9)		"Information Technology"
+set web_cat(28)		"URL Translation Sites"
+set web_cat(75)		"Proxy Avoidance"
+set web_cat(76)		"Search Engines and Portals"
+set web_cat(78)		"Web Hosting"
+set web_cat(80)		"Hacking"
+set web_cat(138)	"Computer Security"
+set web_cat(200)	"Web and Email Spam"
+set web_cat(201)	"Web Collaboration"
+set web_cat(215)	"Unauthorized Mobile Marketplaces"
+
+set web_cat(91)		"Internet Communication"
+set web_cat(74)		"General Email"
+set web_cat(79)		"Web Chat"
+set web_cat(195)	"Organizational Email"
+set web_cat(196)	"Text and Media Messaging"
+
+set web_cat(16)		"Job Search"
+
+set web_cat(25)		"Militancy and Extremist"
+
+set web_cat(146)	"Miscellaneous"
+set web_cat(147)	"Images (Media)"
+set web_cat(148)	"Image Servers"
+set web_cat(149)	"Private IP Addresses"
+set web_cat(150)	"Content Delivery Networks"
+set web_cat(151)	"Dynamic Content"
+set web_cat(152)	"Network Errors"
+set web_cat(156)	"File Download Servers"
+
+set web_cat(5)		"News and Media"
+set web_cat(81)		"Alternative Journals"
+
+set web_cat(202)	"Parked Domain"
+
+set web_cat(29)		"Productivity"
+set web_cat(110)	"Advertisements"
+set web_cat(96)		"Online Brokerage and Trading"
+set web_cat(98)		"Instant Messaging"
+set web_cat(99)		"Freeware and Software Download"
+set web_cat(100)	"Pay-to-Surf"
+set web_cat(112)	"Message Boards and Forums"
+
+set web_cat(26)		"Racism and Hate"
+
+set web_cat(6)		"Religion"
+set web_cat(83)		"Traditional Religions"
+set web_cat(82)		"Non-Traditional Religions and Occult and Folklore"
+
+set web_cat(126)	"Security"
+set web_cat(128)	"Malicious Web Sites"
+set web_cat(154)	"Spyware"
+set web_cat(164)	"Phishing and Other Frauds"
+set web_cat(166)	"Keyloggers"
+set web_cat(167)	"Potentially Unwanted Software"
+set web_cat(172)	"Bot Networks"
+set web_cat(205)	"Malicious Embedded Link"
+set web_cat(206)	"Malicious Embedded iFrame"
+set web_cat(207)	"Suspicious Embedded Link"
+set web_cat(214)	"Mobile Malware"
+set web_cat(218)	"Advanced Malware Command and Control"
+
+# new with v11.7.3:
+set web_cat(220)	"Compromised Websites"
+set web_cat(221)	"Newly Registered Websites"
+
+
+set web_cat(17)		"Shopping"
+set web_cat(101)	"Internet Auctions"
+set web_cat(102)	"Real Estate"
+
+set web_cat(122)	"Social Organizations"
+set web_cat(123)	"Service and Philanthropic Organizations"
+set web_cat(124)	"Social and Affiliation Organizations"
+set web_cat(125)	"Professional and Worker Organizations"
+
+set web_cat(7)		"Society and Lifestyles"
+set web_cat(84)		"Restaurants and Dining"
+set web_cat(85)		"Gay or Lesbian or Bisexual Interest"
+set web_cat(86)		"Personals and Dating"
+set web_cat(87)		"Alcohol and Tobacco"
+set web_cat(103)	"Hobbies"
+set web_cat(117)	"Social Networking"
+set web_cat(204)	"Blogs and Personal Sites"
+
+set web_cat(8)		"Special Events"
+
+set web_cat(18)		"Sports"
+set web_cat(107)	"Sport Hunting and Gun Clubs"
+
+set web_cat(19)		"Tasteless"
+set web_cat(20)		"Travel"
+set web_cat(21)		"Vehicles"
+set web_cat(22)		"Violence"
+set web_cat(23)		"Weapons"
+
+# new with v11.12:
+set web_cat(222)		"Collaboration - Office"
+set web_cat(227)		"Web Analytics"
+set web_cat(228)		"Web and Email Marketing"
+
+set web_cat(1500)		"Social Web - Facebook"
+set web_cat(1525)		"Social Web - YouTube"
+set web_cat(1526)		"Social Web - Twitter"
+set web_cat(1527)		"Social Web - LinkedIn"

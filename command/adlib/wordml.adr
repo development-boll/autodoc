@@ -1,0 +1,380 @@
+# 
+#  autoDOC:  wordml.adr
+#
+#	WORDML Driver 
+#       implements driver interface for WORDML Output 
+#
+#
+############################################################
+# 
+#  (c)2001-2016 BOLL Engineering AG	
+#
+
+# THE font family
+set fontname "Arial"
+
+# chapter fonts 
+set chfont(0) "70" 
+set chfont(1) "50"
+set chfont(2) "45"
+set chfont(3) "40"
+
+# generic fontsizes ultra small - ultra big	
+set fontsize(usmall) 20
+set fontsize(vsmall) 25
+set fontsize(small)  30
+set fontsize(norm)   35
+set fontsize(big)    40
+set fontsize(vbig)   50
+set fontsize(ubig)   60
+set fontsize(sbig)   70
+
+# no header/footer processing in WORDML
+set printhf 0
+
+proc printHeader {} {
+
+	writeln {<wx:sect><w:sectPr wsp:rsidR="00643351">}
+	foreach side {"even" "odd"} {
+
+		write   {<w:hdr w:type="} 
+		write   "$side"
+		writeln {">}
+		writeln {<w:p wsp:rsidR="00642896" wsp:rsidRDefault="00642896">}
+		writeln {<w:r><w:instrText>PAGE  </w:instrText></w:r></w:p></w:hdr>}
+	}
+	writeln {<w:pgSz w:w="11906" w:h="16838"/>}
+	writeln {<w:pgMar w:top="1417" w:right="1417" w:bottom="1134" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/>}
+	writeln {<w:cols w:space="708"/><w:docGrid w:line-pitch="360"/></w:sectPr></wx:sect>}
+}
+
+# package initialization
+
+#writeln {<?xml version="1.0" encoding="UTF-8"?>}
+writeln {<?xml version="1.0" encoding="ISO-8859-1"?>}
+writeln {<?mso-application progid="Word.Document"?>}
+writeln {<w:wordDocument 
+	xmlns:w="http://schemas.microsoft.com/office/word/2003/wordml"
+	xmlns:aml="http://schemas.microsoft.com/aml/2001/core" 
+	xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" 
+	xmlns:dt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882" 
+	xmlns:mo="http://schemas.microsoft.com/office/mac/office/2008/main" 
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+	xmlns:mv="urn:schemas-microsoft-com:mac:vml" 
+	xmlns:o="urn:schemas-microsoft-com:office:office" 
+	xmlns:v="urn:schemas-microsoft-com:vml" 
+	xmlns:w10="urn:schemas-microsoft-com:office:word" 
+	xmlns:wx="http://schemas.microsoft.com/office/word/2003/auxHint" 
+	xmlns:wne="http://schemas.microsoft.com/office/word/2006/wordml" 
+	xmlns:wsp="http://schemas.microsoft.com/office/word/2003/wordml/sp2" 
+	xmlns:sl="http://schemas.microsoft.com/schemaLibrary/2003/core" 
+	w:macrosPresent="no" w:embeddedObjPresent="no" w:ocxPresent="no" xml:space="preserve">
+>}
+run_file inc_wordml.adr
+writeln {<w:body>}
+printHeader
+
+# call this to finish job
+#
+proc finalize {} {
+	writeln "<w:p><w:r><w:t>Created by a href='http://www.autodoc.com' target='autoDOC' autoDOC</w:t></w:r></w:p>"
+	writeln "</w:body>"
+	writeln "</w:wordDocument>"
+}
+
+proc vbitmap args {
+	global exportfile
+
+#	eval bm_bitmap savejpg "\"$exportfile-pic1.jpg\"" $args
+#	eval writeln "<img src='$exportfile-pic1.jpg' border='0' alt=''>"
+
+#	eval bm_bitmap savejpg "\"$exportfile-pic0.jpg\"" $args
+#	eval writeln "\"<img src='$exportfile-pic0.jpg' border='0' alt=''>\""
+	
+}
+
+#  standard procedures -----------------------------------
+
+# write text to output device
+#
+proc text {data {right 0}} {
+
+	# generic lower level print function
+	#
+	return [writeln "<w:p><w:r><w:t>[xml_chars $data]</w:t></w:r></w:p>"]
+}
+
+proc btext {data {right 0}} {
+
+	# print in bold
+	#
+	return [writeln "<w:p><w:r><w:t>[xml_chars $data]</w:t></w:r></w:p>"]
+}
+
+# process as section, i.e. do not insert any
+# page breaks into section but move to next
+# page if needed.
+# (this one is a dummy for non-paged output)
+#
+proc section {body} {
+	uplevel $body
+}
+
+# title processing. 
+# synopsis: title <level> <title prefix> <title text> [<bitmap>]
+#
+# 	level: 1-4 	from main to subtitle
+# 	prefix: 	normally a number like 1.1
+#	text:		title's text like "Default Settings"
+#	bitmap:		bitmap to display left from the title
+#
+proc title {level num text {bitmap ""}} {
+	global exportfile
+
+	writeln {<w:p wsp:rsidR="00914650" wsp:rsidRDefault="00C854D3" wsp:rsidP="00C854D3">}
+	if {$level == 1} {writeln {<w:pPr><w:pStyle w:val="berschrift1"/></w:pPr>}}
+	if {$level == 2} {writeln {<w:pPr><w:pStyle w:val="berschrift2"/></w:pPr>}}
+	if {$level == 3} {writeln {<w:pPr><w:pStyle w:val="berschrift3"/></w:pPr>}}
+	if {$level == 4} {writeln {<w:pPr><w:pStyle w:val="berschrift4"/></w:pPr>}}
+	writeln "<w:r><w:t>$num [xml_chars $text]</w:t></w:r></w:p>"
+
+
+
+#	writeln "<a name='$num'></a>"
+#	writeln "<h$level>$num $text</h$level>"
+#	writeln "toc" "<tr><td nowrap>"
+	for {set i 0} {$i < $level} {incr i} {
+#		writeln "toc" "&nbsp;&nbsp;&nbsp;"
+	}
+#	writeln "toc" "<a target='data' href='$exportfile-data.html#$num'>$num $text</a></td></tr>"
+}
+
+# p_title: paragraph title without numbering. 
+# synopsis: p_title <title text>
+#
+#	text:		title's text like "Default Settings"
+#
+proc p_title {text} {
+	writeln "<w:p><w:r><w:t>[xml_chars $text]</w:t></w:r></w:p>"
+	#writeln "<strong>$text</strong><br><br>"
+}
+
+# table: create a table 
+#
+# missing arguments: 
+# 	heading (th)
+#	row options 
+# 
+proc table {def args} {
+
+	writeln "<w:tbl>"
+#	writeln "<w:tblPr></w:tblPr>"	# properties
+	
+
+	set numcol [llength $def] 
+
+	writeln "<w:tblGrid>"
+	for {set i 0} {$i < $numcol} {incr i} {
+		set twi [lindex $def $i]
+		if {$twi < 0} {
+			set tw($i) [expr abs($twi)]
+			set aj($i) "right"
+		} else {
+			set tw($i) $twi
+			set aj($i) "left"
+		}		
+		writeln "<w:gridCol w:w='$tw($i)' />"
+	}	
+	writeln "</w:tblGrid>"
+
+	foreach rows $args {
+	foreach row "$rows" {
+
+		set i 0
+		
+
+		if {$row == "--"} {
+			#writeln "<td colspan=$numcol valign='top'><hr></td></tr>"
+			#writeln "</w:tr>"
+			continue			
+		}
+
+		writeln "<w:tr>"
+
+		# dont break a row
+		
+		section {
+
+			foreach col "$row" {
+			 
+				#writeln "<w:tc width=\"$tw($i)\" align=\"$aj($i)\" valign='top'>"	
+				writeln "<w:tc>"	
+
+				# really do it
+				uplevel "$col"
+				writeln "</w:tc>"
+				incr i
+
+			}		
+
+		}
+		writeln "</w:tr>"
+	}
+	}
+	writeln "</w:tbl>"
+}
+
+
+# draw a bitmap and optionally resize it.
+#
+# synopsis: bitmap <bmp-name> [<width>]
+#
+proc bitmap {bmp {width ""}} {
+
+	# currently ignored
+#	eval writeln "\"<img src='$bmp' border='0' alt=''>\""
+}
+
+# add space.
+#
+# synopsis: addspace <space>
+#
+proc addspace {space} {
+	for {set i 0} {$i < $space} {incr i 70} {
+#		writeln "<br>"
+	}
+}
+
+proc space {{val 1}} {
+#	addspace [expr $val * 30]
+}
+
+proc newpage {} {
+	#mbox "Hurra a new Page is requested"
+}
+
+proc coverpage {} {
+	global coverTitle
+	global coverText
+	global date time
+	global exportfile
+	global SOHO
+    global FIREBOX
+    global fgt
+
+	return
+
+	writeln "<br><br><br><br>"
+	writeln "<h1>$coverTitle</h1>"
+
+	# what type of firebox do we describe?
+	#
+	set SOHO 0
+	if {[getprop FDATE] != ""} {
+		set SOHO 1
+	}
+
+	# draw a picture as jpeg
+	bm_bitmap savejpg "$exportfile-pic0.jpg" height 600 width 1200 {
+
+		#draw appropriate box
+
+		if {$FIREBOX == "Fireware"} {
+
+            switch [xml_value profile for-model]  {
+                "X500"   -
+                "X700"   -
+                "X1000"  -
+                "X2500"  { draw fbx.bmp resize 1.0 100 200 }
+                "X5000"  -
+                "X6000"  -
+                "X8000"  { draw fbxpeak.bmp resize 1.5 100 200 }
+                "X550e"  { draw xCore-e_4p.bmp resize 1.5 100 200 }
+                "X750e"  -
+                "X1250e" { draw xCore-e_8p.bmp resize 1.5 100 200 }
+                "X5500e" -
+                "X6500e" -
+                "X8500e" { draw xpeak-ef.bmp resize 1.5 100 200 }
+            }
+
+        } elseif {$FIREBOX == "FORTINET" || $FIREBOX == "FORTINET28" || $FIREBOX == "FORTINET30"} {
+            set picture "[getprop fgt.model].bmp"
+			draw $picture 100 200 
+
+		} else {
+			global SOHO
+			if  {$SOHO == 0}  {
+				if {[string range [getmodel] 0 9] == "Firebox II"} {
+					draw fb4500.bmp resize 3.0 100 200
+				} elseif {[string range [getmodel] 0 8] == "Firebox X"} {
+					draw fbx.bmp 100 200
+				}
+			} elseif {$SOHO == 1 && [string range [getprop FVER] 0 1] == "6"} {
+				draw soho6.bmp 200 200	
+			} else {
+				draw soho.bmp 200 200	
+
+			}
+		}
+	}
+
+	writeln "<img src='$exportfile-pic0.jpg' border='0' alt='Firebox'>"
+	
+	#writeln "<br><br>"
+	writeln "<p><strong>$coverText</strong></p><br><br>"
+
+
+    if {$FIREBOX == "Fireware"} {
+        xml_locate profile
+        writeln "<p><strong>Firebox:  [xml_value system-parameters system-name]</strong></p>"
+        writeln "<p><strong>Model: [xml_value for-model]</strong></p>"
+        writeln "<p><strong>Firmware Version: [xml_value for-version]</strong></p>"
+        writeln "<p><strong>Contact: [xml_value system-parameters system-contact]</strong></p>"
+        writeln "<p><strong>Location: [xml_value system-parameters location]</strong></p><br>"
+
+        
+    } elseif {$FIREBOX == "FORTINET"} {
+        
+        if {[getprop system.ha.mode] == "" || [getprop system.ha.mode] == "standalone"} {
+            writeln "<p><strong>Fortigate [getprop fgt.model]</strong></p>"
+        } else {
+            writeln "<p><strong>Fortigate [getprop fgt.model] - Cluster ([string toupper [getprop system.ha.mode]])</strong></p>"
+        }
+        writeln "<p><strong>Firmware Version: FortiOS [getprop fgt.version] [getprop fgt.build_no] (build date [getprop fgt.build_date])</strong></p><br>"
+
+    } elseif {$FIREBOX == "FORTINET28"} {
+        
+        if {[getprop config.system.ha.mode] == "" || [getprop config.system.ha.mode] == "standalone"} {
+            writeln "<p><strong>Fortigate [getprop fgt.model]</strong></p>"
+        } else {
+            writeln "<p><strong>Fortigate [getprop fgt.model] - Cluster ([string toupper [getprop system.ha.mode]])</strong></p>"
+        }
+        writeln "<p><strong>Firmware Version: FortiOS [getprop fgt.version] [getprop fgt.build_no] (build date [getprop fgt.build_date])</strong></p><br>"
+        
+    } elseif {$FIREBOX == "FORTINET30"} {
+        
+        if {[getprop global.system.ha.mode] == "" || [getprop global.system.ha.mode] == "standalone"} {
+            writeln "<p><strong>Fortigate [getprop fgt.model]</strong></p>"
+        } else {
+            writeln "<p><strong>Fortigate [getprop fgt.model] - Cluster ([string toupper [getprop global.system.ha.mode]])</strong></p>"
+        }
+        writeln "<p><strong>Firmware Version: FortiOS [getprop fgt.version] [getprop fgt.build_no] (build date [getprop fgt.build_date])</strong></p><br>"
+        
+    } elseif {$SOHO == 0} {
+
+        writeln "<p><strong>Firebox:  [getprop config.watchguard.id]</strong></p>"
+		writeln "<p><strong>WatchGuard Firebox System - Version [getversion]</strong></p><br>"
+
+    } else {
+        
+		set Firmware "[getprop FVER]"
+        writeln "<p><strong>Firebox:  SOHO</strong></p>"
+        writeln "<p><strong>Firebox SOHO Firmware Version: $Firmware</strong></p><br>"
+	}
+
+	writeln "<p><strong>Report printed on [info hostname] at $date $time</strong></p><br><br><hr><br>"
+}
+
+
+proc write_toc {} {
+}
