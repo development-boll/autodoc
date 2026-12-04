@@ -1,0 +1,16 @@
+This file contains any messages produced by compilers while
+running configure, to aid debugging if configure makes a mistake.
+
+configure:577: checking for gcc
+configure:690: checking whether the C compiler (gcc  ) works
+configure:706: gcc -o conftest    conftest.c  1>&5
+configure:703:1: warning: return type defaults to 'int' [-Wimplicit-int]
+ main(){return(0);}
+ ^
+configure:732: checking whether the C compiler (gcc  ) is a cross-compiler
+configure:737: checking whether we are using GNU C
+configure:746: gcc -E conftest.c
+configure:765: checking whether gcc accepts -g
+configure:808: checking for ar
+configure:837: checking for ranlib
+configure:866: checking for windres
